@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "open-ultron.ultron-orb",
+  "name": "Ultron Orb",
+  "version": "0.2.0",
+  "author": "Open Ultron contributors",
+  "description": "Ultron's plasma orb living on the desktop; ripples while Ultron speaks. Also a bar widget with Ultron's mood and quick actions.",
+  "kinds": ["service", "bar-widget"],
+  "entryPoints": { "service": "Service.qml", "barWidget": "BarWidget.qml" },
+  "barWidget": {
+    "displayName": "Ultron",
+    "description": "Ultron's mood in the bar: wake or sleep, orb and board actions, today's project time",
+    "category": "Tools",
+    "allowMultiple": false,
+    "defaultSection": "right"
+  }
+}

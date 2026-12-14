@@ -1,0 +1,29 @@
+{
+  "title": "Ultron",
+  "tooltip.sleep": "Ultron – asleep",
+  "tooltip.idle": "Ultron – awake",
+  "tooltip.listen": "Ultron – listening",
+  "tooltip.think": "Ultron – thinking",
+  "tooltip.speak": "Ultron – speaking",
+  "mood.sleep": "Asleep",
+  "mood.idle": "Awake, waiting",
+  "mood.listen": "Listening",
+  "mood.think": "Thinking",
+  "mood.speak": "Speaking",
+  "time.none": "No project time today yet",
+  "time.minutes": {
+    "one": "%1 minute on the project today",
+    "other": "%1 minutes on the project today"
+  },
+  "button.showOrb": "Show orb",
+  "button.hideOrb": "Hide orb",
+  "button.corner": "Orb to the corner",
+  "button.board": "Open board",
+  "button.timeReport": "Time report",
+  "confirm.yes": "Yes",
+  "confirm.no": "No",
+  "confirm.countdown": {
+    "one": "Answers No in %1 second",
+    "other": "Answers No in %1 seconds"
+  }
+}

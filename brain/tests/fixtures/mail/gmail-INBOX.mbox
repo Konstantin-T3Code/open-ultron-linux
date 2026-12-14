@@ -1,0 +1,96 @@
+From news@example.net Wed Dec  9 07:00:00 2026
+X-Mozilla-Status: 0001
+X-Mozilla-Status2: 00000000
+From: Newsletter <news@example.net>
+To: max.muster@example.com
+Subject: Wochenrückblick
+Date: Wed, 09 Dec 2026 07:00:00 +0100
+Message-ID: <news-1@example.net>
+Content-Type: text/plain; charset=utf-8
+
+Dieser Newsletter ist schon gelesen.
+
+From anna@example.com Mon Dec  7 09:00:00 2026
+X-Mozilla-Status: 0001
+X-Mozilla-Status2: 00000000
+From: =?UTF-8?Q?Anna_M=C3=BCller?= <anna@example.com>
+To: max.muster@example.com
+Subject: =?UTF-8?B?QW5nZWJvdCBmw7xyIE11c3Rlcg==?=
+Date: Mon, 07 Dec 2026 09:00:00 +0100
+Message-ID: <anna-1@example.com>
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+
+Hallo Max,
+
+anbei das Angebot für Muster.
+
+Viele Grüße
+Anna
+
+-- 
+Anna Müller
+Firma GmbH
+
+Am 06.12.2026 um 10:00 schrieb Max Muster:
+> Kannst du mir die Zahlen schicken?
+
+From bob@example.org Thu Dec 10 14:30:00 2026
+X-Mozilla-Status: 0000
+X-Mozilla-Status2: 00000000
+From: =?UTF-8?Q?Bob_Builder?= <bob@example.org>
+To: max.muster@example.com
+Subject: =?UTF-8?B?UmVjaG51bmcgNDcxMQ==?=
+Date: Thu, 10 Dec 2026 14:30:00 +0100
+Message-ID: <bob-1@example.org>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="BOUNDARY-BOB"
+
+--BOUNDARY-BOB
+Content-Type: text/html; charset=utf-8
+Content-Transfer-Encoding: quoted-printable
+
+<html><head><title>Rechnung</title><style>p{color:red}</style></head><body><p>Hallo <b>Max</b>,</p><p>Rechnung 4711 ist f=C3=A4llig.</p><p>Gru=C3=9F<br>Bob</p></body></html>
+
+--BOUNDARY-BOB
+Content-Type: application/pdf; name="rechnung.pdf"
+Content-Disposition: attachment; filename="rechnung.pdf"
+Content-Transfer-Encoding: base64
+
+JVBERi0xLjQK
+
+--BOUNDARY-BOB--
+
+From carla@example.test Sat Dec 12 18:15:00 2026
+X-Mozilla-Status: 0000
+X-Mozilla-Status2: 00000000
+From: Carla Chef <carla@example.test>
+To: max.muster@example.com
+Subject: Meeting morgen
+Date: Sat, 12 Dec 2026 18:15:00 +0100
+Message-ID: <carla-1@example.test>
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+
+Können wir morgen um 10 Uhr telefonieren?
+
+Gruß
+Carla
+
+--
+Carla Chef
+Firma AT
+
+From info@example.net Fri Dec 11 12:00:00 2026
+X-Mozilla-Status: 0000
+X-Mozilla-Status2: 00000000
+From: info@example.net
+To: max.muster@example.com
+Date: Fri, 11 Dec 2026 12:00:00 +0100
+Message-ID: <info-1@example.net>
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+
+Ihre Abrechnung ist online verfügbar.
+

@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ultron Board</title>
+<style>
+:root { color-scheme: dark; --red: #ff3535; --muted: #a4a4ab; --line: #29292e }
+* { box-sizing: border-box }
+body { margin: 0; background: radial-gradient(ellipse at 12% 0%, #230e10, transparent 38rem) no-repeat, #09090b;
+  color: #f5f5f6; font: 15px/1.5 system-ui, sans-serif; min-height: 100vh }
+main { width: min(94%, 1440px); margin: auto; padding: clamp(24px, 5vw, 72px) 0 }
+header, h2, .summary, .card, .entry, .identity, .status, .chip { display: flex; align-items: center }
+header, .summary { justify-content: space-between; gap: 12px }
+.identity { gap: 14px }
+svg { flex: none; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7;
+  stroke-linecap: round; stroke-linejoin: round }
+#orb { width: 46px; height: 46px; filter: drop-shadow(0 0 12px #ff15154d) }
+h1, h2, p { margin: 0 }
+h1 { font-size: clamp(23px, 3vw, 32px); font-weight: 650; letter-spacing: -.045em }
+h1 span { font-weight: 400; color: #c1bdc0 }
+.status, .count, #percent { font: 12px ui-monospace, monospace; font-variant-numeric: tabular-nums }
+.status { color: var(--muted); gap: 9px }
+.status::before { content: ''; width: 7px; height: 7px; background: #838389; border-radius: 50% }
+.live::before { background: var(--red); box-shadow: 0 0 10px #ff2a2aab }
+.summary { margin-top: 32px; color: #ceccd0; font-size: 14px }
+#percent { color: #ff7272 }
+progress { appearance: none; border: 0; border-radius: 4px; background: #272529; overflow: hidden;
+  width: 100%; display: block; height: 4px; margin: 12px 0 32px; accent-color: var(--red) }
+progress::-webkit-progress-bar { background: transparent }
+progress::-webkit-progress-value { background: var(--red); border-radius: 4px }
+progress::-moz-progress-bar { background: var(--red) }
+#columns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 1.6vw, 24px) }
+section { padding: 14px; border: 1px solid var(--line); background: #121214; border-radius: 15px;
+  min-height: 55vh; min-width: 0 }
+h2 { gap: 10px; padding: 5px 5px 18px; font-size: 16px; font-weight: 600; letter-spacing: -.02em }
+h2 svg { color: var(--muted) }
+section:nth-child(2) h2 svg { color: var(--red) }
+.count { margin-left: auto; border-radius: 7px; background: #252528; color: #c9c9cf; padding: 4px 8px }
+.card, .entry { position: relative; border: 1px solid #303034; border-radius: 10px; gap: 6px }
+.card { background: #1c1c20; padding: 12px 8px; align-items: flex-start; margin-bottom: 10px;
+  box-shadow: 0 2px 3px #0002; cursor: grab }
+.card:hover, .card:focus-within { border-color: #49494e }
+.content { flex: 1; min-width: 0; overflow-wrap: anywhere; padding: 3px 0 }
+.checked p { text-decoration: line-through; color: var(--muted) }
+.chip { margin-top: 9px; gap: 5px; background: #2b2b30; border-radius: 5px; padding: 3px 7px;
+  width: fit-content; font-size: 12px; color: #c5c5ce }
+.chip svg { width: 14px; height: 14px }
+.late { color: #ff9696; background: #381e23 }
+.entry { padding: 6px; background: #0e0e10; margin-bottom: 10px }
+input, button { font: inherit; background: none; color: inherit; border: none }
+input { flex: 1; padding: 5px 7px; width: 0; outline: none }
+input::placeholder { color: #909097 }
+button { display: grid; place-items: center; padding: 6px; cursor: pointer; color: var(--muted); border-radius: 6px }
+button:hover, button:focus-visible { background: #323236; color: white }
+button:focus-visible, .entry:focus-within { outline: 2px solid var(--red); outline-offset: 2px }
+.entry button { background: #ff3030; color: #120202 }
+.entry button:hover { background: #ff6464 }
+.menu { position: absolute; z-index: 3; right: 7px; top: 42px; min-width: 185px; padding: 5px;
+  background: #242428; border: 1px solid #404047; border-radius: 10px; box-shadow: 0 12px 24px #0008 }
+.menu button { width: 100%; justify-content: start; font-size: 14px; padding: 7px 10px; color: #eee }
+.menu button:last-child { color: #ff8585 }
+.empty { padding: 26px 0; color: #919198; font-size: 14px; text-align: center }
+.dragging { opacity: .35 }
+.over { border-color: #983333 }
+.before::before, .after::after { content: ""; height: 2px; position: absolute; left: 0; right: 0; background: var(--red) }
+.before::before { top: -7px }
+.after::after { bottom: -7px }
+#error:not(:empty) { padding: 10px 14px; margin-bottom: 18px; background: #36181a; color: #ffabab; border-radius: 8px }
+@media (max-width: 800px) {
+  #columns { grid-template-columns: 1fr }
+  section { min-height: 150px }
+  .summary { font-size: 13px }
+  #orb { width: 36px; height: 36px }
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="identity">
+    <svg id="orb" viewBox="0 0 48 48" aria-hidden="true">
+      <defs><radialGradient id="plasma"><stop stop-color="#ffdfca"/><stop offset=".18" stop-color="#ff4233"/>
+        <stop offset=".62" stop-color="#82000c"/><stop offset=".88" stop-color="#280206"/><stop offset="1" stop-color="#fc2828"/></radialGradient></defs>
+      <circle cx="24" cy="24" r="22" fill="url(#plasma)" stroke="#ff4444" stroke-width=".8"/>
+      <g stroke="#ff7566" stroke-width="1" opacity=".8">
+        <ellipse cx="24" cy="24" rx="20" ry="9" transform="rotate(32 24 24)"/>
+        <ellipse cx="24" cy="24" rx="20" ry="9" transform="rotate(92 24 24)"/>
+        <ellipse cx="24" cy="24" rx="20" ry="9" transform="rotate(152 24 24)"/>
+      </g>
+    </svg>
+    <h1>Ultron <span>Board</span></h1>
+  </div>
+  <div class="status" id="status">Verbinde …</div>
+</header>
+<div class="summary"><p id="summary" aria-live="polite"></p><span id="percent"></span></div>
+<progress id="progress" aria-label="Erledigt" max="100" value="0"></progress>
+<div id="error" role="alert"></div>
+<div id="columns"></div>
+</main>
+<script>
+"use strict";
+const $ = selector => document.querySelector(selector);
+const paths = {
+  open: "M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0",
+  doing: "M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 3v18M15 5v14M18 7v10",
+  done: "M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M8 12l3 3 5-6",
+  plus: "M12 5v14M5 12h14", more: "M5 12h.5M12 12h.5M19 12h.5",
+  date: "M4 5h16v16H4zM8 3v4M16 3v4M4 10h16",
+  save: "M5 12l5 5L20 6", cancel: "M6 6l12 12M6 18L18 6"
+};
+function node(tag, className = "", text = "") {
+  const el = document.createElement(tag);
+  el.className = className;
+  el.textContent = text;
+  return el;
+}
+function icon(name) {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("aria-hidden", "true");
+  const path = document.createElementNS(svg.namespaceURI, "path");
+  path.setAttribute("d", paths[name]);
+  svg.append(path);
+  return svg;
+}
+function button(label, symbol, action) {
+  const el = node("button");
+  el.type = "button";
+  el.title = label;
+  el.setAttribute("aria-label", label);
+  el.append(symbol ? icon(symbol) : label);
+  el.onclick = action;
+  return el;
+}
+let board, dragging, editing, pending = false, poll;
+const error = $("#error");
+async function refresh() {
+  if (poll || pending || dragging || editing || $(".menu")) return;
+  const controller = new AbortController();
+  poll = controller;
+  try {
+    const headers = board ? {"If-None-Match": '"' + board.revision + '"'} : {};
+    const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(5000)]);
+    const response = await fetch("/api/board", {headers, signal});
+    if (response.status !== 304 && !response.ok) throw new Error();
+    const next = response.status === 304 ? null : await response.json();
+    if (poll !== controller || pending || editing || dragging || $(".menu")) return;
+    if (next) render(next);
+    $("#status").textContent = "Live";
+    $("#status").classList.add("live");
+  } catch {
+    if (poll !== controller) return;
+    $("#status").textContent = "Offline";
+    $("#status").classList.remove("live");
+  } finally { if (poll === controller) poll = null }
+}
+async function change(action, data) {
+  if (pending) return;
+  if (editing && action !== "edit") {
+    error.textContent = "Bitte die Bearbeitung zuerst speichern oder abbrechen.";
+    return;
+  }
+  poll?.abort();
+  poll = null;
+  pending = true;
+  error.textContent = "";
+  try {
+    const response = await fetch("/api/" + action, {
+      method: "POST", headers: {"Content-Type": "application/json", "X-Ultron": "1"},
+      body: JSON.stringify(data), signal: AbortSignal.timeout(5000)
+    });
+    if (!response.ok) {
+      if (response.status === 409) editing = null;
+      const result = await response.json();
+      error.textContent = result?.error || "Änderung abgelehnt.";
+      return;
+    }
+    editing = null;
+    if (action === "edit") render(board); // A no-op edit also closes the form on HTTP 304.
+    if (action === "add" && addInput.value === data.text) addInput.value = "";
+  } catch { error.textContent = "Keine Verbindung zum Board. Bitte erneut versuchen." }
+  finally {
+    pending = false;
+    await refresh();
+  }
+}
+function entry(card) {
+  const form = node("form", "entry");
+  const input = node("input");
+  input.placeholder = "Neue Aufgabe";
+  input.required = true;
+  input.maxLength = 314;
+  input.title = "Optional mit Fälligkeit, z. B. @{2026-12-24}";
+  input.setAttribute("aria-label", card ? "Aufgabe bearbeiten" : "Neue Aufgabe");
+  if (card) input.value = card.text + (card.due ? " @{" + card.due + "}" : "");
+  const submit = button(card ? "Speichern" : "Hinzufügen", card ? "save" : "plus");
+  submit.type = "submit";
+  form.append(input, submit);
+  form.onsubmit = event => {
+    event.preventDefault();
+    change(card ? "edit" : "add", {id: card?.id, text: input.value});
+  };
+  if (card) {
+    function cancel() {
+      if (pending) return;
+      editing = null;
+      error.textContent = "";
+      render(board);
+      refresh();
+    }
+    form.append(button("Abbrechen", "cancel", cancel));
+    form.onkeydown = event => { if (event.key === "Escape") cancel() };
+  }
+  return form;
+}
+const addForm = entry();
+const addInput = addForm.querySelector("input");
+function closeMenu() { $(".menu")?.remove() }
+document.addEventListener("click", event => { if (!event.target.closest(".more")) closeMenu() });
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && $(".menu")) {
+    $(".menu").parentElement.querySelector(".more").focus();
+    closeMenu();
+  }
+});
+function createCard(card, column, index) {
+  const el = node("article", "card" + (card.checked ? " checked" : ""));
+  const id = card.id;
+  const move = (target, position) => change("move", {id, column: target.name, position});
+  const toggle = button(card.checked ? "Zurück zu Aufgaben" : "Erledigen",
+    card.checked ? "done" : "open", () => card.checked ? move(board.columns[0]) : change("done", {id}));
+  const content = node("div", "content");
+  content.append(node("p", "", card.text));
+  if (card.due) {
+    const date = new Date(card.due + "T00:00:00");
+    const late = !card.checked && date < new Date().setHours(0,0,0,0);
+    const chip = node("time", late ? "chip late" : "chip");
+    chip.dateTime = card.due;
+    chip.append(icon("date"), date.toLocaleDateString("de-AT", {day:"numeric", month:"short", year:"numeric"}));
+    content.append(chip);
+  }
+  function edit() {
+    if (editing || pending) return;
+    editing = id;
+    const form = entry(card);
+    el.replaceWith(form);
+    form.querySelector("input").select();
+  }
+  content.ondblclick = edit;
+  const more = button("Optionen", "more", () => {
+    const open = el.querySelector(".menu");
+    closeMenu();
+    if (open) return;
+    const menu = node("div", "menu");
+    menu.append(button("Bearbeiten", null, edit));
+    if (index > 0) menu.append(button("Nach oben", null, () => move(column, index - 1)));
+    if (index + 1 < column.cards.length) menu.append(button("Nach unten", null, () => move(column, index + 1)));
+    for (const target of board.columns) {
+      if (target !== column) menu.append(button("→ " + target.name, null, () => move(target)));
+    }
+    menu.append(button("Löschen", null, () => {
+      if (confirm("Aufgabe löschen?\n" + card.text)) change("delete", {id});
+    }));
+    el.append(menu);
+    menu.firstChild.focus();
+  });
+  more.className = "more";
+  el.append(toggle, content, more);
+  el.draggable = true;
+  el.ondragstart = event => {
+    if (editing || pending) return event.preventDefault();
+    closeMenu();
+    dragging = {el, id};
+    event.dataTransfer.setData("text/plain", id);
+    event.dataTransfer.effectAllowed = "move";
+    el.classList.add("dragging");
+  };
+  el.ondragend = endDrag;
+  return el;
+}
+function clearDrop() {
+  document.querySelectorAll(".over,.before,.after").forEach(el => el.classList.remove("over","before","after"));
+}
+function endDrag() {
+  dragging?.el.classList.remove("dragging");
+  dragging = null;
+  clearDrop();
+}
+function dropPosition(section, y) {
+  const cards = [...section.querySelectorAll(".card:not(.dragging)")];
+  const next = cards.findIndex(el => {
+    const box = el.getBoundingClientRect();
+    return y < box.top + box.height / 2;
+  });
+  clearDrop();
+  section.classList.add("over");
+  if (next >= 0) cards[next].classList.add("before");
+  else cards.at(-1)?.classList.add("after");
+  return next < 0 ? cards.length : next;
+}
+function render(next) {
+  board = next;
+  const counts = board.columns.map(column => column.cards.length);
+  const total = counts.reduce((a, b) => a + b, 0);
+  const percent = total ? Math.round(counts[2] * 100 / total) : 0;
+  $("#summary").textContent = counts[0] + (counts[0] === 1 ? " Aufgabe" : " Aufgaben") +
+    " · " + counts[1] + " in Bearbeitung · " + counts[2] + " fertig";
+  $("#percent").textContent = percent + " %";
+  $("#progress").value = percent;
+  const focus = document.activeElement === addInput;
+  $("#columns").replaceChildren();
+  board.columns.forEach((column, i) => {
+    const section = node("section");
+    const title = node("h2");
+    title.append(icon(["open","doing","done"][i]), column.name, node("span","count",counts[i]));
+    section.append(title);
+    if (!i) section.append(addForm);
+    column.cards.forEach((card, index) => section.append(createCard(card, column, index)));
+    if (!counts[i]) section.append(node("p", "empty", ["Keine offenen Aufgaben", "Nichts in Bearbeitung", "Noch nichts erledigt"][i]));
+    section.ondragover = event => {
+      if (!dragging) return;
+      event.preventDefault();
+      dropPosition(section, event.clientY);
+    };
+    section.ondrop = event => {
+      if (!dragging) return;
+      event.preventDefault();
+      const position = dropPosition(section, event.clientY);
+      const {id} = dragging;
+      endDrag();
+      change("move", {id, column: column.name, position});
+    };
+    $("#columns").append(section);
+  });
+  if (focus) addInput.focus();
+}
+refresh();
+setInterval(refresh, 1500);
+</script>
+</body>
+</html>

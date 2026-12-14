@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "ultron": {
+      "command": "@PYTHON@",
+      "args": ["-I", "-m", "ultron.tools_server"]
+    }
+  }
+}

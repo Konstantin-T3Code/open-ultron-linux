@@ -1,0 +1,17 @@
+[Unit]
+Description=Ultron voice assistant
+After=graphical-session.target pipewire.service
+PartOf=graphical-session.target
+
+[Service]
+Type=simple
+# Native Claude Code installs live here even if the user manager started
+# before the login shell added this directory to PATH.
+ExecStart=/usr/bin/env "PATH=${PATH}:%h/.local/bin" @UV@ run --directory @BRAIN@ ultron run
+Restart=on-failure
+RestartSec=5
+KillMode=mixed
+TimeoutStopSec=5
+
+[Install]
+WantedBy=default.target

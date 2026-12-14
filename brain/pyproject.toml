@@ -1,0 +1,24 @@
+[project]
+name = "ultron"
+version = "0.1.0"
+description = "Ultron German and English desktop voice assistant"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "av<17",
+    "faster-whisper>=1.2.1",
+    "langid>=1.1.6",
+    "mcp>=1.2",
+    "numpy>=2.5.5",
+    "piper-tts>=1.9.1",
+    "sounddevice>=0.5.6",
+    "vosk>=0.3.45",
+    "webrtcvad-wheels>=2.0.14.post1",
+]
+
+[project.scripts]
+ultron = "ultron:main"
+
+[build-system]
+requires = ["uv_build>=0.13.12,<0.14.0"]
+build-backend = "uv_build"

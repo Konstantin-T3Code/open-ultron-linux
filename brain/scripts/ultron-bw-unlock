@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+# Entsperrt den Bitwarden-Tresor für Ultron oder sperrt ihn wieder.
+#   ultron-bw-unlock          bw fragt nach dem Master-Passwort; der Sitzungsschlüssel
+#                             landet in ~/.local/state/ultron/bw_session (Rechte 600).
+#   ultron-bw-unlock --lock   Sitzungsdatei löschen und den Tresor sperren.
+# Das Master-Passwort wird nur von bw selbst eingelesen und nie gespeichert.
+set -euo pipefail
+
+STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/ultron"
+SESSION_FILE="$STATE_DIR/bw_session"
+BW="$(command -v bw || true)"
+[ -n "$BW" ] || BW="$HOME/.local/bin/bw"
+
+if [ "${1:-}" = --lock ]; then
+    rm -f -- "$SESSION_FILE"
+fi
+
+if [ ! -x "$BW" ]; then
+    echo "bw wurde nicht gefunden. Bitte die Bitwarden-CLI installieren." >&2
+    exit 1
+fi
+
+case "${1:-}" in
+    --lock)
+        "$BW" lock >/dev/null 2>&1 || {
+            echo "Sitzungsdatei gelöscht, aber bw lock ist fehlgeschlagen." >&2
+            exit 1
+        }
+        echo "Bitwarden ist gesperrt."
+        ;;
+    "")
+        umask 077
+        mkdir -p -- "$STATE_DIR"
+        chmod 700 -- "$STATE_DIR"
+        # bw liest das Master-Passwort selbst ein (Prompt läuft über das Terminal, nicht über stdout).
+        session="$("$BW" unlock --raw)" || {
+            echo "Entsperren fehlgeschlagen." >&2
+            exit 1
+        }
+        if [ -z "$session" ]; then
+            echo "Entsperren fehlgeschlagen: kein Sitzungsschlüssel." >&2
+            exit 1
+        fi
+        tmp="$(mktemp "$STATE_DIR/.bw_session.XXXXXX")"
+        trap 'rm -f -- "$tmp"' EXIT
+        printf '%s' "$session" > "$tmp"
+        chmod 600 -- "$tmp"
+        mv -fT -- "$tmp" "$SESSION_FILE"
+        unset session
+        echo "Bitwarden ist entsperrt. Ultron kann jetzt auf Anfrage (mit Bestätigung auf dem Bildschirm) zugreifen."
+        ;;
+    *)
+        echo "Verwendung: ultron-bw-unlock [--lock]" >&2
+        exit 2
+        ;;
+esac
